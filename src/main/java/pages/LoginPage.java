@@ -26,13 +26,29 @@ public class LoginPage extends LoadablePage {
         }
     }
 
-    public MainPage login(String username, String password) throws InterruptedException {
+    // Chain of Invocations
+    public LoginPage enterUsername(String username) {
         driver.findElement(By.id("user_name")).sendKeys(username);
-        driver.findElement(By.cssSelector("input[type='password']")).sendKeys(password);
-        driver.findElement(By.name("Login")).click();
+        return this;
+    }
 
+    public LoginPage enterPassword(String password) {
+        driver.findElement(By.cssSelector("input[type='password']")).sendKeys(password);
+        return this;
+    }
+
+    public MainPage clickLogin() {
+        driver.findElement(By.name("Login")).click();
+        sleep(3000);
         MainPage mainPage = new MainPage(driver);
         mainPage.isLoaded();
         return mainPage;
+    }
+
+    // Full chain
+    public MainPage loginAs(String username, String password) {
+        return enterUsername(username)
+                .enterPassword(password)
+                .clickLogin();
     }
 }

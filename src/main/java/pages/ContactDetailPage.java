@@ -17,70 +17,41 @@ public class ContactDetailPage extends LoadablePage {
                     ExpectedConditions.urlContains("DetailView"),
                     ExpectedConditions.urlContains("module=Contacts&action=DetailView")
             ));
-
             wait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.xpath("//h2[@class='module-title-text'] | //div[@class='module-title']//h2")
+                    By.xpath("//h2[@class='module-title-text']")
             ));
         } catch (Exception e) {
-            throw new Error("Contact detail page did not load correctly. Current URL: " + driver.getCurrentUrl(), e);
+            throw new Error("Contact detail page did not load correctly. URL: " + driver.getCurrentUrl(), e);
         }
     }
 
     @Override
     protected void load() {
-        // Страница загружается после сохранения
+        // Loaded after save
     }
 
-    /**
-     * Получает полное имя контакта из заголовка страницы в оригинальном регистре
-     * @return полное имя контакта (например: "JOHN DOE")
-     */
     public String getFullName() {
         try {
-            By contactNameLocator = By.xpath("//h2[@class='module-title-text']");
-            wait.until(ExpectedConditions.visibilityOfElementLocated(contactNameLocator));
-            String fullText = driver.findElement(contactNameLocator).getText().trim();
-            System.out.println("Contact title text (original): " + fullText);
-            return fullText;
+            String name = driver.findElement(By.xpath("//h2[@class='module-title-text']")).getText().trim();
+            System.out.println("Contact name from page: " + name);
+            return name;
         } catch (Exception e) {
-            System.out.println("Could not get contact name: " + e.getMessage());
             return "";
         }
     }
 
-    /**
-     * Проверяет, соответствует ли имя контакта ожидаемому (игнорируя регистр)
-     * @param firstName имя
-     * @param lastName фамилия
-     * @return true если соответствует (без учета регистра)
-     */
-    public boolean isContactNameCorrectIgnoreCase(String firstName, String lastName) {
-        String expectedName = firstName + " " + lastName;
-        String actualName = getFullName();
-
-        // Сравниваем без учета регистра
-        boolean isCorrect = actualName.equalsIgnoreCase(expectedName);
-        System.out.println("Expected: '" + expectedName + "', Actual: '" + actualName + "', Match (ignore case): " + isCorrect);
-        return isCorrect;
+    public boolean isContactNameEqualTo(String expectedFirstName, String expectedLastName) {
+        String expectedFullName = expectedFirstName + " " + expectedLastName;
+        String actualFullName = getFullName();
+        boolean matches = actualFullName.equalsIgnoreCase(expectedFullName);
+        System.out.println("Expected: '" + expectedFullName + "', Actual: '" + actualFullName + "', Match: " + matches);
+        return matches;
     }
 
-    /**
-     * Проверяет, содержит ли имя контакта ожидаемые значения (без учета регистра)
-     * @param firstName имя
-     * @param lastName фамилия
-     * @return true если содержит
-     */
-    public boolean containsNameIgnoreCase(String firstName, String lastName) {
-        String actualName = getFullName().toUpperCase();
-        String expectedFirstName = firstName.toUpperCase();
-        String expectedLastName = lastName.toUpperCase();
-
-        boolean containsFirst = actualName.contains(expectedFirstName);
-        boolean containsLast = actualName.contains(expectedLastName);
-
-        System.out.println("Contains first name '" + firstName + "': " + containsFirst);
-        System.out.println("Contains last name '" + lastName + "': " + containsLast);
-
+    public boolean isContactNameContains(String expectedFirstName, String expectedLastName) {
+        String actualFullName = getFullName().toUpperCase();
+        boolean containsFirst = actualFullName.contains(expectedFirstName.toUpperCase());
+        boolean containsLast = actualFullName.contains(expectedLastName.toUpperCase());
         return containsFirst && containsLast;
     }
 

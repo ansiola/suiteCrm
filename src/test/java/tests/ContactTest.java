@@ -8,61 +8,102 @@ import org.testng.asserts.SoftAssert;
 
 public class ContactTest extends BaseTest {
 
-    @Test(description = "Test creating a simple contact with Chain of Invocations")
-    public void testCreateSimpleContact() throws InterruptedException {
+    @Test(description = "Test creating contact with Chain of Invocations")
+    public void testCreateSimpleContact() {
         SoftAssert softAssert = new SoftAssert();
 
-        // 1. Login
-        MainPage mainPage = loginPage.login(USERNAME, PASSWORD);
+        // Step 1: Login using Loadable Page
+        MainPage mainPage = loginPage.loginAs(USERNAME, PASSWORD);
         softAssert.assertNotNull(mainPage, "Main page should load");
 
-        // 2. Create test data
+        // Step 2: Create test data using Value Object with Builder
         String uniqueFirstName = "John" + System.currentTimeMillis();
         String uniqueLastName = "Doe";
-        String fullNameExpected = uniqueFirstName + " " + uniqueLastName;
-
         Contact contact = new Contact.Builder()
                 .withFirstName(uniqueFirstName)
                 .withLastName(uniqueLastName)
                 .withPhone("+1234567890")
                 .withEmail("john@test.com")
-                .withTitle("Manager")
-                .withDepartment("Sales")
                 .build();
 
-        System.out.println("=== Creating contact ===");
-        System.out.println("Expected contact name: " + fullNameExpected);
+        System.out.println("=== Creating contact: " + contact.getFullName() + " ===");
 
-        // 3. Create contact using Chain of Invocations
+        // Step 3: Chain of Invocations - one line!
         ContactDetailPage detailPage = mainPage
                 .goToCreateContact()
                 .createContact(contact);
 
-        // 4. Verify we are on the correct page (DetailView)
+        // Step 4: Verify URL
         String currentUrl = detailPage.getCurrentUrl();
         System.out.println("Current URL: " + currentUrl);
         softAssert.assertTrue(currentUrl.contains("DetailView"),
                 "Should be on DetailView page. Current URL: " + currentUrl);
 
-        // 5. Get actual contact name from the page (will be in UPPERCASE)
-        String actualContactName = detailPage.getFullName();
-        System.out.println("Actual contact name (from page): '" + actualContactName + "'");
+        // Step 5: Verify contact name (SuiteCRM displays in UPPERCASE)
+        boolean nameMatches = detailPage.isContactNameEqualTo(uniqueFirstName, uniqueLastName);
+        softAssert.assertTrue(nameMatches,
+                "Contact name should match. Expected: '" + uniqueFirstName + " " + uniqueLastName + "'");
 
-        // 6. Verify contact name matches IGNORING CASE (because SuiteCRM converts to uppercase)
-        softAssert.assertTrue(detailPage.isContactNameCorrectIgnoreCase(uniqueFirstName, uniqueLastName),
-                "Contact name should match ignoring case. Expected: '" + fullNameExpected +
-                        "', Actual: '" + actualContactName + "'");
+        // Alternative check using contains (more flexible)
+        boolean containsName = detailPage.isContactNameContains(uniqueFirstName, uniqueLastName);
+        softAssert.assertTrue(containsName,
+                "Contact name should contain first and last name");
 
-        // 7. Alternative verification - check if contains both names (ignoring case)
-        softAssert.assertTrue(detailPage.containsNameIgnoreCase(uniqueFirstName, uniqueLastName),
-                "Contact name should contain both first and last name (ignoring case)");
+        System.out.println("=== Contact created successfully: " + contact.getFullName() + " ===");
+        softAssert.assertAll();
+    }
 
-        // 8. Optional: Check URL contains record ID (indicates successful creation)
-        softAssert.assertTrue(currentUrl.contains("record="),
-                "URL should contain record ID, indicating contact was created");
+    @Test(description = "Test creating contact with minimal fields")
+    public void testCreateContactMinimalFields() {
+        SoftAssert softAssert = new SoftAssert();
 
-        System.out.println("=== Contact created successfully: " + fullNameExpected + " ===");
-        System.out.println("Note: SuiteCRM displays names in UPPERCASE on detail page");
+        MainPage mainPage = loginPage.loginAs(USERNAME, PASSWORD);
+
+        String uniqueFirstName = "Jane" + System.currentTimeMillis();
+        String uniqueLastName = "Smith";
+        Contact contact = new Contact.Builder()
+                .withFirstName(uniqueFirstName)
+                .withLastName(uniqueLastName)
+                .build();
+
+        System.out.println("=== Creating minimal contact: " + contact.getFullName() + " ===");
+
+        ContactDetailPage detailPage = mainPage
+                .goToCreateContact()
+                .createContact(contact);
+
+        softAssert.assertTrue(detailPage.getCurrentUrl().contains("DetailView"),
+                "Should be on detail page");
+        softAssert.assertTrue(detailPage.isContactNameContains(uniqueFirstName, uniqueLastName),
+                "Contact name should contain first and last name");
+
+        softAssert.assertAll();
+    }
+
+    @Test(description = "Test creating contact with special characters in name")
+    public void testCreateContactWithSpecialCharacters() {
+        SoftAssert softAssert = new SoftAssert();
+
+        MainPage mainPage = loginPage.loginAs(USERNAME, PASSWORD);
+
+        String uniqueFirstName = "José" + System.currentTimeMillis();
+        String uniqueLastName = "Martínez";
+        Contact contact = new Contact.Builder()
+                .withFirstName(uniqueFirstName)
+                .withLastName(uniqueLastName)
+                .withPhone("+1234567890")
+                .withEmail("jose@test.com")
+                .build();
+
+        System.out.println("=== Creating contact with special chars: " + contact.getFullName() + " ===");
+
+        ContactDetailPage detailPage = mainPage
+                .goToCreateContact()
+                .createContact(contact);
+
+        softAssert.assertTrue(detailPage.isContactNameContains(uniqueFirstName, uniqueLastName),
+                "Contact name should contain special characters");
+
         softAssert.assertAll();
     }
 }

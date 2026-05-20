@@ -11,22 +11,14 @@ public class DriverManager {
 
     public static void createChromeDriver() {
         ChromeOptions options = new ChromeOptions();
-
-        // Режим инкогнито
         options.addArguments("--incognito");
+        options.addArguments("--remote-allow-origins=*");
+        options.addArguments("--disable-notifications");
 
-        // Отключаем сохранение паролей и баннеры
         Map<String, Object> prefs = new HashMap<>();
         prefs.put("credentials_enable_service", false);
         prefs.put("profile.password_manager_enabled", false);
-        prefs.put("profile.default_content_setting_values.notifications", 2);
-
         options.setExperimentalOption("prefs", prefs);
-        options.addArguments("--disable-save-password-bubble");
-        options.addArguments("--disable-password-manager");
-        options.addArguments("--disable-notifications");
-        options.addArguments("--disable-popup-blocking");
-        options.addArguments("--remote-allow-origins=*");
 
         driver = new ChromeDriver(options);
         driver.manage().window().maximize();
