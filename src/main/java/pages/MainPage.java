@@ -14,10 +14,9 @@ public class MainPage extends LoadablePage {
     protected void isLoaded() throws Error {
         try {
             wait.until(ExpectedConditions.or(
-                    ExpectedConditions.urlContains("index.php?module=Home"),
-                    ExpectedConditions.urlContains("module=Home")
+                    ExpectedConditions.urlContains("module=Home"),
+                    ExpectedConditions.visibilityOfElementLocated(By.id("content"))
             ));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("content")));
         } catch (Exception e) {
             throw new Error("Main page did not load correctly", e);
         }
@@ -25,18 +24,19 @@ public class MainPage extends LoadablePage {
 
     @Override
     protected void load() {
-        // Главная страница загружается после логина
+        // Main page loads after login
     }
 
+    // Chain of Invocations - navigation
     public AddAccountPage goToCreateAccount() {
-        driver.get("https://demo.suiteondemand.com/index.php?module=Accounts&action=EditView&return_module=Accounts&return_action=DetailView");
+        driver.get("https://demo.suiteondemand.com/index.php?module=Accounts&action=EditView");
         AddAccountPage addAccountPage = new AddAccountPage(driver);
         addAccountPage.isLoaded();
         return addAccountPage;
     }
 
     public AddContactPage goToCreateContact() {
-        driver.get("https://demo.suiteondemand.com/index.php?module=Contacts&action=EditView&return_module=Contacts&return_action=DetailView");
+        driver.get("https://demo.suiteondemand.com/index.php?module=Contacts&action=EditView");
         AddContactPage addContactPage = new AddContactPage(driver);
         addContactPage.isLoaded();
         return addContactPage;

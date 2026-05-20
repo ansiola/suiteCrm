@@ -13,26 +13,41 @@ public class AccountDetailPage extends LoadablePage {
     @Override
     protected void isLoaded() throws Error {
         try {
-            // После сохранения аккаунта SuiteCRM показывает DetailView
-            wait.until(ExpectedConditions.urlContains("DetailView"));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".detail-view, #DetailView")));
-            // Проверяем наличие заголовка с информацией об аккаунте
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//span[@class='account-name'] | //h2[contains(text(), 'Account')]")));
+            wait.until(ExpectedConditions.or(
+                    ExpectedConditions.urlContains("DetailView"),
+                    ExpectedConditions.urlContains("module=Accounts&action=DetailView")
+            ));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                    By.xpath("//h2[@class='module-title-text']")
+            ));
         } catch (Exception e) {
-            throw new Error("Account detail page did not load correctly", e);
+            throw new Error("Account detail page did not load correctly. URL: " + driver.getCurrentUrl(), e);
         }
     }
 
     @Override
     protected void load() {
-        // Страница загружается после сохранения
+        // Loaded after save
     }
 
     public String getAccountName() {
         try {
-            return driver.findElement(By.xpath("//span[@class='account-name'] | //div[@class='module-title']//h2")).getText();
+            String name = driver.findElement(By.xpath("//h2[@class='module-title-text']")).getText().trim();
+            System.out.println("Account name from page: " + name);
+            return name;
         } catch (Exception e) {
-            return "Not found";
+            return "";
         }
+    }
+
+    public boolean isAccountNameEqualTo(String expectedName) {
+        String actualName = getAccountName();
+        boolean matches = actualName.equalsIgnoreCase(expectedName);
+        System.out.println("Expected: '" + expectedName + "', Actual: '" + actualName + "', Match: " + matches);
+        return matches;
+    }
+
+    public String getCurrentUrl() {
+        return driver.getCurrentUrl();
     }
 }

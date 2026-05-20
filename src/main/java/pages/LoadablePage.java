@@ -13,19 +13,21 @@ public abstract class LoadablePage {
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(30));
     }
 
-    // Абстрактный метод для проверки загрузки страницы
     protected abstract void isLoaded() throws Error;
 
-    // Абстрактный метод для загрузки страницы
     protected abstract void load();
 
-    // Паттерн Template Method
-    public final void get() {
+    public final LoadablePage get() {
         load();
         isLoaded();
+        return this;
     }
 
-    protected void sleep(long millis) throws InterruptedException {
-        Thread.sleep(millis);
+    protected void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }
